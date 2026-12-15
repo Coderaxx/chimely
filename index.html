@@ -628,6 +628,8 @@
 
   // ---------- Screenshots (add more entries as screenshots arrive) ----------
   const SHOTS = [
+    { src: "assets/screens/sounds.webp", small: "assets/screens/sounds-960.webp", en: "Sounds", no: "Lyder" },
+    { src: "assets/screens/activity.webp", small: "assets/screens/activity-960.webp", en: "Activity", no: "Aktivitet" },
     { src: "assets/screens/settings.webp", small: "assets/screens/settings-960.webp", en: "Settings", no: "Innstillinger" },
   ];
   const tabs = document.getElementById("tabs"), shot = document.getElementById("shot");
@@ -652,11 +654,15 @@
     SHOTS.forEach((s, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.setAttribute("role", "tab"); b.textContent = s[lang()];
-      b.addEventListener("click", () => showShot(i));
+      b.addEventListener("click", () => { clearInterval(autoShots); showShot(i); });
       tabs.appendChild(b);
     });
   }
   buildTabs(); showShot(0);
+  // Cycle through the screenshots until someone picks one.
+  let autoShots = calm || SHOTS.length < 2 ? null : setInterval(() => {
+    if (win.classList.contains("in") && !document.hidden) showShot((shotIndex + 1) % SHOTS.length);
+  }, 6000);
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => { buildTabs(); showShot(shotIndex); }));
   // The window tilts in as it scrolls into view, then leans toward the pointer.
   const win = document.getElementById("win"), frame = document.getElementById("frame");
