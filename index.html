@@ -245,7 +245,64 @@
     background: linear-gradient(135deg, rgba(124, 92, 246, .28), rgba(59, 130, 246, .2));
     border: 1px solid var(--stroke);
   }
-  .private .lock { font-size: 40px; display: inline-block; animation: float 5s ease-in-out infinite; }
+  /* Animated padlock: the shackle drops in with a little "click" and rings pulse out */
+  .lockbox { position: relative; display: inline-block; width: 64px; height: 76px; animation: float 5s ease-in-out infinite; }
+  .lockbox svg { position: relative; width: 64px; height: 76px; overflow: visible; filter: drop-shadow(0 10px 24px rgba(245, 158, 11, .35)); }
+  .lockbox .shackle { transform: translateY(-13px); transition: transform .55s cubic-bezier(.45, 0, .2, 1); }
+  .lockbox.locked .shackle { transform: none; transition: transform .26s cubic-bezier(.6, 0, .35, 1.7); }
+  .lockbox .body { transform-origin: 50% 100%; transform-box: fill-box; }
+  .lockbox.click .body { animation: squash .32s ease-out; }
+  @keyframes squash { 30% { transform: scale(1.08, .9); } 65% { transform: scale(.97, 1.04); } 100% { transform: none; } }
+  .lockbox .keyhole { transition: fill .3s; }
+  .lockbox.locked .keyhole { fill: #4c1d95; }
+  .lring {
+    position: absolute; left: 50%; top: 66%; width: 70px; height: 70px; margin: -35px 0 0 -35px;
+    border-radius: 50%; border: 2px solid rgba(252, 211, 77, .85); opacity: 0; pointer-events: none;
+  }
+  .lockbox.click .lring { animation: lring 1.1s var(--ease) forwards; }
+  .lockbox.click .lring:nth-of-type(2) { animation-delay: .14s; border-color: rgba(196, 181, 253, .8); }
+  .lockbox.click .lring:nth-of-type(3) { animation-delay: .28s; border-color: rgba(147, 197, 253, .7); }
+  @keyframes lring { from { transform: scale(.5); opacity: .95; } to { transform: scale(2.5); opacity: 0; } }
+  .sparks { position: absolute; left: 50%; top: 66%; width: 0; height: 0; pointer-events: none; }
+  .sparks i {
+    position: absolute; left: -1.5px; top: -7px; width: 3px; height: 14px; border-radius: 3px;
+    background: #fde68a; opacity: 0; transform: rotate(var(--a)) translateY(-30px);
+  }
+  .lockbox.click .sparks i { animation: spark .5s ease-out forwards; }
+  @keyframes spark {
+    0% { opacity: 0; transform: rotate(var(--a)) translateY(-26px) scaleY(.4); }
+    35% { opacity: 1; }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(-46px) scaleY(1); }
+  }
+
+  /* ---------- Screenshots ---------- */
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; margin-top: 34px; border-radius: 999px; border: 1px solid var(--stroke); background: var(--card); }
+  .tabs button {
+    border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600;
+    padding: 8px 18px; border-radius: 999px; cursor: pointer; transition: background .25s, color .25s;
+  }
+  .tabs button.on { background: linear-gradient(135deg, var(--violet), var(--blue)); color: #fff; }
+  .tabs:empty { display: none; }
+  .window {
+    margin: 46px auto 0; max-width: 1040px; perspective: 1600px;
+    transform: perspective(1600px) rotateX(22deg) translateY(70px) scale(.92); opacity: 0;
+    transition: transform 1.4s var(--ease), opacity 1.1s var(--ease);
+  }
+  .window.in { transform: none; opacity: 1; }
+  .frame {
+    position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 40px 120px -30px rgba(124, 92, 246, .65), 0 20px 50px -20px rgba(0, 0, 0, .9);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .5s var(--ease); background: #202020;
+    animation: bob 9s ease-in-out infinite;
+  }
+  .frame img { display: block; width: 100%; height: auto; transition: opacity .35s; }
+  .frame img.fade { opacity: 0; }
+  .frame::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255, 255, 255, .09), transparent 35%);
+  }
+  .shot-caption { color: var(--faint); font-size: 14px; margin-top: 22px; }
   .private h2 { margin: 14px 0 12px; }
   .private p { color: var(--muted); margin: 0 auto; max-width: 560px; }
   .private a { color: #ddd6fe; }
@@ -266,6 +323,7 @@
     .hero .wrap { grid-template-columns: 1fr; }
     .stage { height: 420px; max-width: 460px; margin: 0 auto; width: 100%; }
     .demo, .steps, .features { grid-template-columns: 1fr; }
+    .window { margin-top: 32px; }
     nav .links a { display: none; }
     section { padding: 80px 0; }
     .private { padding: 40px 24px; }
@@ -280,7 +338,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .reveal, .toast { opacity: 1; transform: none; }
+    .reveal, .toast, .window { opacity: 1; transform: none; }
+    .lockbox .shackle { transform: none; }
   }
 </style>
 </head>
@@ -298,6 +357,7 @@
     <div class="links">
       <a href="#try" data-i18n="navTry">Try it</a>
       <a href="#how" data-i18n="navHow">How it works</a>
+      <a href="#screens" data-i18n="navScreens">Screenshots</a>
       <a href="#features" data-i18n="navFeatures">Features</a>
       <a href="privacy.html" data-i18n="navPrivacy">Privacy</a>
       <div class="lang" role="group" aria-label="Language">
@@ -390,6 +450,20 @@
     </div>
   </section>
 
+  <!-- Screenshots -->
+  <section id="screens">
+    <div class="wrap center">
+      <h2 class="reveal" data-i18n="shotTitle">Right at home in Windows 11</h2>
+      <p class="lead reveal d1" data-i18n="shotLead">Clean and calm, in light or dark — just like the rest of your PC.</p>
+      <div class="tabs reveal d2" id="tabs" role="tablist"></div>
+      <div class="window" id="win">
+        <div class="frame" id="frame">
+          <img id="shot" width="1920" height="1148" loading="lazy" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Features -->
   <section id="features">
     <div class="wrap center">
@@ -427,7 +501,22 @@
   <section style="padding-top:20px">
     <div class="wrap">
       <div class="private reveal">
-        <span class="lock" aria-hidden="true">🔒</span>
+        <span class="lockbox" id="lock" aria-hidden="true">
+          <span class="lring"></span><span class="lring"></span><span class="lring"></span>
+          <span class="sparks"><i style="--a:-60deg"></i><i style="--a:-25deg"></i><i style="--a:25deg"></i><i style="--a:60deg"></i><i style="--a:-95deg"></i><i style="--a:95deg"></i></span>
+          <svg viewBox="0 0 64 76">
+            <defs>
+              <linearGradient id="lockBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+              <linearGradient id="lockShackle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f4f6"/><stop offset="1" stop-color="#9ca3af"/></linearGradient>
+            </defs>
+            <path class="shackle" d="M19 38 V25 a13 13 0 0 1 26 0 V38" fill="none" stroke="url(#lockShackle)" stroke-width="7" stroke-linecap="round"/>
+            <g class="body">
+              <rect x="6" y="33" width="52" height="40" rx="11" fill="url(#lockBody)"/>
+              <rect x="6" y="33" width="52" height="12" rx="6" fill="#fff" opacity=".18"/>
+              <path class="keyhole" d="M32 47 a5 5 0 0 1 2.6 9.3 V62 a2.6 2.6 0 0 1 -5.2 0 V56.3 A5 5 0 0 1 32 47 Z" fill="#92400e"/>
+            </g>
+          </svg>
+        </span>
         <h2 data-i18n="privTitle">Everything stays on your PC</h2>
         <p data-i18n-html="privText">No account, no internet connection, no tracking. Chimely never sends anything anywhere. <a href="privacy.html">Read the privacy policy</a>.</p>
       </div>
@@ -447,7 +536,8 @@
 <script>
   // ---------- Texts (English default, Norwegian optional) ----------
   const NO = {
-    navTry: "Prøv", navHow: "Slik virker det", navFeatures: "Funksjoner", navPrivacy: "Personvern",
+    navTry: "Prøv", navHow: "Slik virker det", navScreens: "Skjermbilder",
+    shotTitle: "Hjemme i Windows 11", shotLead: "Rent og rolig, i lyst eller mørkt – akkurat som resten av PC-en din.", navFeatures: "Funksjoner", navPrivacy: "Personvern",
     eyebrow: "For Windows 10 og 11",
     h1a: "Hver app får", h1b: "sin egen lyd.",
     lead: "Chimely spiller lyden du velger for hver app – også for hver app på telefonen via Telefonkobling. Hør hvem det er før du ser.",
@@ -534,6 +624,65 @@
       else { setTimeout(() => { toasts.forEach(t => t.classList.remove("show")); step = 0; setTimeout(cycle, 1100); }, 4200); }
     };
     setTimeout(cycle, 700);
+  }
+
+  // ---------- Screenshots (add more entries as screenshots arrive) ----------
+  const SHOTS = [
+    { src: "assets/screens/settings.webp", small: "assets/screens/settings-960.webp", en: "Settings", no: "Innstillinger" },
+  ];
+  const tabs = document.getElementById("tabs"), shot = document.getElementById("shot");
+  let shotIndex = 0;
+  function lang() { return document.documentElement.lang === "nb" ? "no" : "en"; }
+  function showShot(i) {
+    shotIndex = i;
+    const s = SHOTS[i];
+    const swap = () => {
+      shot.src = s.src;
+      shot.srcset = `${s.small} 960w, ${s.src} 1920w`;
+      shot.sizes = "(max-width: 1100px) 100vw, 1040px";
+      shot.alt = "Chimely — " + s[lang()];
+      shot.classList.remove("fade");
+    };
+    if (shot.getAttribute("src")) { shot.classList.add("fade"); setTimeout(swap, 250); } else swap();
+    [...tabs.children].forEach((b, j) => { b.classList.toggle("on", j === i); b.setAttribute("aria-selected", j === i); });
+  }
+  function buildTabs() {
+    tabs.innerHTML = "";
+    if (SHOTS.length < 2) return;
+    SHOTS.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab"); b.textContent = s[lang()];
+      b.addEventListener("click", () => showShot(i));
+      tabs.appendChild(b);
+    });
+  }
+  buildTabs(); showShot(0);
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => { buildTabs(); showShot(shotIndex); }));
+  // The window tilts in as it scrolls into view, then leans toward the pointer.
+  const win = document.getElementById("win"), frame = document.getElementById("frame");
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { win.classList.add("in"); o.disconnect(); } }), { threshold: 0.12 }).observe(win);
+  if (!calm) {
+    frame.addEventListener("pointermove", e => {
+      const r = frame.getBoundingClientRect();
+      frame.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 6 + "deg");
+      frame.style.setProperty("--rx", -((e.clientY - r.top) / r.height - .5) * 6 + "deg");
+    });
+    frame.addEventListener("pointerleave", () => { frame.style.setProperty("--rx", "0deg"); frame.style.setProperty("--ry", "0deg"); });
+  }
+
+  // ---------- Padlock: opens, then snaps shut with a click and rings ----------
+  const lock = document.getElementById("lock");
+  if (calm) lock.classList.add("locked");
+  else {
+    let timer = null;
+    const snap = () => {
+      lock.classList.remove("locked", "click");
+      setTimeout(() => { void lock.offsetWidth; lock.classList.add("locked", "click"); }, 750);
+    };
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !timer) { snap(); timer = setInterval(snap, 4800); }
+      else if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; lock.classList.add("locked"); }
+    }), { threshold: 0.6 }).observe(lock);
   }
 
   // ---------- Try it: little synthesized chimes ----------
