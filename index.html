@@ -3,10 +3,567 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chimely</title>
-<meta http-equiv="refresh" content="0; url=privacy.html">
+<title>Chimely — a notification sound for every app</title>
+<meta name="description" content="Chimely gives every Windows app its own notification sound — even each app on your phone through Phone Link.">
+<meta property="og:title" content="Chimely — a notification sound for every app">
+<meta property="og:description" content="Give every Windows app its own notification sound — even each app on your phone through Phone Link.">
+<meta property="og:image" content="https://coderax.me/chimely/assets/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14112b">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+  :root {
+    --bg: #0d0b1f;
+    --text: #f4f3ff;
+    --muted: #b7b4d6;
+    --faint: #8b88ad;
+    --violet: #7c5cf6;
+    --blue: #3b82f6;
+    --pink: #ec4899;
+    --card: rgba(255, 255, 255, 0.06);
+    --card-strong: rgba(255, 255, 255, 0.1);
+    --stroke: rgba(255, 255, 255, 0.12);
+    --radius: 18px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; line-height: 1.1; margin: 0; }
+
+  /* ---------- Floating background ---------- */
+  .sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55;
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  .blob.a { width: 620px; height: 620px; background: var(--violet); top: -180px; left: -140px; }
+  .blob.b { width: 520px; height: 520px; background: var(--blue); top: 30%; right: -180px; animation-duration: 32s; animation-delay: -8s; }
+  .blob.c { width: 420px; height: 420px; background: var(--pink); bottom: -160px; left: 30%; opacity: .32; animation-duration: 38s; animation-delay: -16s; }
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(80px, 60px) scale(1.12); }
+    100% { transform: translate(-60px, 120px) scale(.94); }
+  }
+  .notes { position: absolute; inset: 0; }
+  .note {
+    position: absolute; bottom: -40px; font-size: 22px; color: rgba(255, 255, 255, .16);
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    from { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: translateY(-110vh) rotate(30deg); opacity: 0; }
+  }
+  .glow {
+    position: fixed; width: 520px; height: 520px; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle, rgba(124, 92, 246, .18), transparent 65%);
+    transform: translate(-50%, -50%); left: 50%; top: 30%;
+    transition: left .6s var(--ease), top .6s var(--ease);
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap { width: min(1140px, 100% - 48px); margin: 0 auto; }
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    background: rgba(13, 11, 31, .55); border-bottom: 1px solid transparent;
+    transition: border-color .3s;
+  }
+  nav.scrolled { border-bottom-color: var(--stroke); }
+  nav .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; text-decoration: none; }
+  .brand img { width: 30px; height: 30px; }
+  nav .links { margin-left: auto; display: flex; gap: 24px; align-items: center; }
+  nav .links a { text-decoration: none; color: var(--muted); font-size: 15px; transition: color .2s; }
+  nav .links a:hover { color: var(--text); }
+  .lang { display: flex; border: 1px solid var(--stroke); border-radius: 999px; padding: 3px; }
+  .lang button {
+    border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s;
+  }
+  .lang button.on { background: var(--card-strong); color: var(--text); }
+
+  section { padding: 110px 0; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted);
+    border: 1px solid var(--stroke); border-radius: 999px; padding: 5px 14px 5px 8px; background: var(--card);
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, .6); animation: ping 2.4s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+  .grad {
+    background: linear-gradient(100deg, #c4b5fd, #93c5fd 45%, #f9a8d4 90%);
+    background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 8s ease-in-out infinite alternate;
+  }
+  @keyframes shimmer { to { background-position: 100% 0; } }
+  .lead { color: var(--muted); font-size: 20px; max-width: 540px; }
+  h2 { font-size: clamp(32px, 4.4vw, 48px); letter-spacing: -.02em; }
+  .center { text-align: center; }
+  .center .lead { margin: 18px auto 0; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 80px 0 90px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(44px, 6.4vw, 76px); letter-spacing: -.03em; margin: 22px 0 22px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 16px;
+    padding: 14px 22px; border-radius: 14px; border: 1px solid var(--stroke); background: var(--card);
+    transition: transform .25s var(--ease), background .25s, box-shadow .25s; cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-2px); background: var(--card-strong); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--violet), var(--blue)); border-color: transparent;
+    box-shadow: 0 10px 40px -10px rgba(124, 92, 246, .8);
+  }
+  .btn.primary:hover { box-shadow: 0 16px 50px -10px rgba(124, 92, 246, .95); }
+  .btn svg { width: 20px; height: 20px; }
+  .btn small { display: block; font-weight: 400; font-size: 12px; opacity: .8; line-height: 1.1; }
+  .btn .two { text-align: left; line-height: 1.2; }
+  .fine { color: var(--faint); font-size: 14px; margin-top: 16px; }
+
+  /* Toast stack */
+  .stage { position: relative; height: 470px; }
+  .bell {
+    position: absolute; left: 20%; top: 49%; width: 130px; height: 130px; margin: -65px 0 0 -65px;
+    animation: float 6s ease-in-out infinite; filter: drop-shadow(0 20px 50px rgba(124, 92, 246, .7));
+  }
+  .bell img { width: 100%; height: 100%; }
+  .bell.ring img { animation: ring .9s ease-in-out; transform-origin: 50% 20%; }
+  @keyframes float { 50% { transform: translateY(-16px); } }
+  @keyframes ring {
+    10%, 50% { transform: rotate(14deg); } 30%, 70% { transform: rotate(-12deg); } 85% { transform: rotate(5deg); } 100% { transform: rotate(0); }
+  }
+  .ripple {
+    position: absolute; left: 20%; top: 49%; width: 130px; height: 130px; margin: -65px 0 0 -65px;
+    border-radius: 32px; border: 2px solid rgba(196, 181, 253, .7); opacity: 0; pointer-events: none;
+  }
+  .ripple.go { animation: ripple 1.6s var(--ease) forwards; }
+  @keyframes ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+
+  .toast {
+    position: absolute; width: 300px; padding: 14px 16px; border-radius: 16px;
+    background: rgba(32, 28, 62, .72); border: 1px solid var(--stroke);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .8);
+    display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center;
+    opacity: 0; transform: translateY(16px) scale(.96);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .toast .av {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    font-weight: 700; font-size: 17px; color: #fff;
+  }
+  .toast b { display: block; font-size: 14px; }
+  .toast span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toast .chip {
+    grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px;
+    font-size: 12px; color: #e9e5ff; background: rgba(124, 92, 246, .35); padding: 2px 10px 2px 8px; border-radius: 999px;
+  }
+  .bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 11px; }
+  .bars i { width: 2px; background: currentColor; border-radius: 2px; height: 30%; }
+  .toast.show .bars i, .demo-card.playing .bars i { animation: eq .8s ease-in-out infinite; }
+  .bars i:nth-child(2) { animation-delay: -.2s !important; }
+  .bars i:nth-child(3) { animation-delay: -.45s !important; }
+  .bars i:nth-child(4) { animation-delay: -.1s !important; }
+  @keyframes eq { 50% { height: 100%; } }
+  .t1 { top: 10px; left: -10px; }
+  .t2 { top: 170px; right: -30px; }
+  .t3 { bottom: 20px; left: 30px; }
+  .toast.drift { animation: bob 7s ease-in-out infinite; }
+  .t2.drift { animation-delay: -2.5s; }
+  .t3.drift { animation-delay: -5s; }
+  @keyframes bob { 50% { translate: 0 -10px; } }
+
+  /* ---------- Try it ---------- */
+  .demo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 54px; }
+  .demo-card {
+    position: relative; text-align: left; cursor: pointer; font: inherit; color: inherit;
+    padding: 22px; border-radius: var(--radius); border: 1px solid var(--stroke); background: var(--card);
+    transition: transform .35s var(--ease), background .3s, border-color .3s; overflow: hidden;
+  }
+  .demo-card:hover { transform: translateY(-6px) rotate(-.4deg); background: var(--card-strong); }
+  .demo-card:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; }
+  .demo-card .top { display: flex; align-items: center; gap: 12px; }
+  .demo-card .av { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-weight: 700; color: #fff; }
+  .demo-card b { display: block; }
+  .demo-card .via { font-size: 13px; color: var(--faint); }
+  .demo-card p { color: var(--muted); margin: 16px 0 18px; font-size: 15px; }
+  .demo-card .play { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #ddd6fe; }
+  .demo-card .wave {
+    position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
+    border: 2px solid currentColor; opacity: 0; pointer-events: none;
+  }
+  .demo-card.playing { border-color: rgba(196, 181, 253, .6); }
+  .demo-card.playing .wave { animation: wave 1.2s var(--ease); }
+  .demo-card.playing .wave:nth-of-type(2) { animation-delay: .25s; }
+  @keyframes wave { from { transform: scale(.3); opacity: .8; } to { transform: scale(1.6); opacity: 0; } }
+  .hint { color: var(--faint); font-size: 14px; margin-top: 18px; }
+
+  /* ---------- Steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 58px; counter-reset: s; }
+  .step { padding: 30px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--stroke); position: relative; }
+  .step::before {
+    counter-increment: s; content: counter(s);
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; margin-bottom: 20px;
+    font-weight: 700; background: linear-gradient(135deg, var(--violet), var(--blue));
+  }
+  .step h3 { font-size: 21px; margin-bottom: 8px; }
+  .step p { color: var(--muted); margin: 0; font-size: 16px; }
+
+  /* ---------- Features ---------- */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 58px; }
+  .feature {
+    padding: 28px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--stroke);
+    transition: transform .35s var(--ease), border-color .3s;
+  }
+  .feature:hover { transform: translateY(-4px); border-color: rgba(196, 181, 253, .4); }
+  .feature .ic {
+    width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 18px;
+    background: rgba(124, 92, 246, .22); color: #ddd6fe;
+  }
+  .feature .ic svg { width: 24px; height: 24px; }
+  .feature h3 { font-size: 19px; margin-bottom: 8px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  /* ---------- Private ---------- */
+  .private {
+    margin-top: 10px; padding: 60px; border-radius: 28px; text-align: center; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, rgba(124, 92, 246, .28), rgba(59, 130, 246, .2));
+    border: 1px solid var(--stroke);
+  }
+  .private .lock { font-size: 40px; display: inline-block; animation: float 5s ease-in-out infinite; }
+  .private h2 { margin: 14px 0 12px; }
+  .private p { color: var(--muted); margin: 0 auto; max-width: 560px; }
+  .private a { color: #ddd6fe; }
+
+  footer { padding: 50px 0 60px; color: var(--faint); font-size: 14px; }
+  footer .wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--stroke); padding-top: 30px; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+  footer .sp { margin-left: auto; }
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+  .d1 { transition-delay: .08s; } .d2 { transition-delay: .16s; } .d3 { transition-delay: .24s; }
+  .d4 { transition-delay: .32s; } .d5 { transition-delay: .4s; }
+
+  @media (max-width: 900px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .stage { height: 420px; max-width: 460px; margin: 0 auto; width: 100%; }
+    .demo, .steps, .features { grid-template-columns: 1fr; }
+    nav .links a { display: none; }
+    section { padding: 80px 0; }
+    .private { padding: 40px 24px; }
+  }
+  @media (max-width: 560px) {
+    .stage { height: 390px; }
+    .bell, .ripple { display: none; }
+    .toast { width: 86%; }
+    .t1 { top: 0; left: 0; }
+    .t2 { top: 130px; right: 0; left: auto; }
+    .t3 { top: 260px; bottom: auto; left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal, .toast { opacity: 1; transform: none; }
+  }
+</style>
 </head>
 <body>
-<p><a href="privacy.html">Chimely privacy policy</a></p>
+
+<div class="sky" aria-hidden="true">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+  <div class="notes" id="notes"></div>
+</div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="">Chimely</a>
+    <div class="links">
+      <a href="#try" data-i18n="navTry">Try it</a>
+      <a href="#how" data-i18n="navHow">How it works</a>
+      <a href="#features" data-i18n="navFeatures">Features</a>
+      <a href="privacy.html" data-i18n="navPrivacy">Privacy</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="no">NO</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow reveal"><span class="dot"></span><span data-i18n="eyebrow">For Windows 10 and 11</span></span>
+        <h1 class="reveal d1"><span data-i18n="h1a">Every app gets</span><br><span class="grad" data-i18n="h1b">its own sound.</span></h1>
+        <p class="lead reveal d2" data-i18n="lead">Chimely plays the sound you pick for each app — even for each app on your phone through Phone Link. Hear who it is before you look.</p>
+        <div class="cta reveal d3">
+          <a class="btn primary" href="#try" id="storeBtn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 13L10.5 19.6v-7.1H3v6ZM11.5 4.3 21 3v8.5h-9.5V4.3Zm0 15.4L21 21v-8.5h-9.5v7.2Z"/></svg>
+            <span class="two"><small data-i18n="soonSmall">Coming soon to</small><span data-i18n="soonBig">Microsoft Store</span></span>
+          </a>
+          <a class="btn" href="#how" data-i18n="howBtn">See how it works</a>
+        </div>
+        <p class="fine reveal d4" data-i18n="fine">Free 1-day trial · No account · Works offline</p>
+      </div>
+
+      <div class="stage reveal d2" id="stage" aria-hidden="true">
+        <div class="ripple" id="r1"></div><div class="ripple" id="r2"></div>
+        <div class="bell" id="bell"><img src="assets/icon.png" alt=""></div>
+        <div class="toast t1 drift">
+          <div class="av" style="background:#eab308">S</div>
+          <div><b>Snapchat <span style="display:inline;color:var(--faint);font-weight:400" data-i18n="viaPL">· via Phone Link</span></b><span data-i18n="toast1">Emma sent you a Snap</span></div>
+          <div class="chip"><span class="bars"><i></i><i></i><i></i><i></i></span>Pop</div>
+        </div>
+        <div class="toast t2 drift">
+          <div class="av" style="background:#22c55e">M</div>
+          <div><b><span style="display:inline;color:inherit" data-i18n="messages">Messages</span> <span style="display:inline;color:var(--faint);font-weight:400" data-i18n="viaPL">· via Phone Link</span></b><span data-i18n="toast2">Mom: Dinner at six? 🍝</span></div>
+          <div class="chip"><span class="bars"><i></i><i></i><i></i><i></i></span>Bubble</div>
+        </div>
+        <div class="toast t3 drift">
+          <div class="av" style="background:#3b82f6">O</div>
+          <div><b>Outlook</b><span data-i18n="toast3">Team meeting moved to 14:00</span></div>
+          <div class="chip"><span class="bars"><i></i><i></i><i></i><i></i></span>Chime</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Try it -->
+  <section id="try">
+    <div class="wrap center">
+      <h2 class="reveal" data-i18n="tryTitle">Hear the difference</h2>
+      <p class="lead reveal d1" data-i18n="tryLead">Three notifications, three sounds. Tap one — you'll know who it is without looking.</p>
+      <div class="demo">
+        <button class="demo-card reveal d1" data-tune="snap" type="button">
+          <span class="wave"></span><span class="wave"></span>
+          <span class="top"><span class="av" style="background:#eab308">S</span><span><b>Snapchat</b><span class="via" data-i18n="viaPL2">via Phone Link</span></span></span>
+          <p data-i18n="toast1">Emma sent you a Snap</p>
+          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span data-i18n="play">Play “Pop”</span></span>
+        </button>
+        <button class="demo-card reveal d2" data-tune="msg" type="button">
+          <span class="wave"></span><span class="wave"></span>
+          <span class="top"><span class="av" style="background:#22c55e">M</span><span><b data-i18n="messages">Messages</b><span class="via" data-i18n="viaPL2">via Phone Link</span></span></span>
+          <p data-i18n="toast2">Mom: Dinner at six? 🍝</p>
+          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span data-i18n="play2">Play “Bubble”</span></span>
+        </button>
+        <button class="demo-card reveal d3" data-tune="mail" type="button">
+          <span class="wave"></span><span class="wave"></span>
+          <span class="top"><span class="av" style="background:#3b82f6">O</span><span><b>Outlook</b><span class="via" data-i18n="winApp">Windows app</span></span></span>
+          <p data-i18n="toast3">Team meeting moved to 14:00</p>
+          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span data-i18n="play3">Play “Chime”</span></span>
+        </button>
+      </div>
+      <p class="hint reveal" data-i18n="tryHint">In Chimely you use your own .wav or .mp3 files.</p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap center">
+      <h2 class="reveal" data-i18n="howTitle">Set up in a minute</h2>
+      <p class="lead reveal d1" data-i18n="howLead">No complicated settings. Pick the app, pick the sound, and get on with your day.</p>
+      <div class="steps" style="text-align:left">
+        <div class="step reveal d1"><h3 data-i18n="s1t">Pick an app</h3><p data-i18n="s1p">Any Windows app — or any app on your phone that shows up through Phone Link.</p></div>
+        <div class="step reveal d2"><h3 data-i18n="s2t">Pick a sound</h3><p data-i18n="s2p">Choose a .wav or .mp3 file and set the volume. Chimely turns off the Windows sound for that app, so you only hear yours.</p></div>
+        <div class="step reveal d3"><h3 data-i18n="s3t">That's it</h3><p data-i18n="s3p">Chimely sits quietly in the notification area and plays the right sound, within milliseconds.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="wrap center">
+      <h2 class="reveal" data-i18n="featTitle">Small app, thoughtful details</h2>
+      <div class="features" style="text-align:left">
+        <div class="feature reveal d1">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
+          <h3 data-i18n="f1t">Every phone app, separately</h3><p data-i18n="f1p">Windows treats everything from Phone Link as one app. Chimely tells Snapchat, Messages and the rest apart.</p>
+        </div>
+        <div class="feature reveal d2">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg></div>
+          <h3 data-i18n="f2t">Never two sounds</h3><p data-i18n="f2p">The Windows sound is switched off for apps with their own — and switched back on if you remove it.</p>
+        </div>
+        <div class="feature reveal d3">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5Z"/></svg></div>
+          <h3 data-i18n="f3t">Respects Do Not Disturb</h3><p data-i18n="f3p">Quiet when Windows is quiet. Or let the sounds that really matter through.</p>
+        </div>
+        <div class="feature reveal d1">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10Z"/></svg></div>
+          <h3 data-i18n="f4t">A sound for special people</h3><p data-i18n="f4p">Play a sound only when a notification mentions a name or a word.</p>
+        </div>
+        <div class="feature reveal d2">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></div>
+          <h3 data-i18n="f5t">In sync with the banner</h3><p data-i18n="f5p">Sounds line up with the notification, and ones that arrive together politely wait their turn.</p>
+        </div>
+        <div class="feature reveal d3">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></div>
+          <h3 data-i18n="f6t">Light, dark or automatic</h3><p data-i18n="f6p">A clean Windows 11 design that follows your theme. In English and Norwegian.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Private -->
+  <section style="padding-top:20px">
+    <div class="wrap">
+      <div class="private reveal">
+        <span class="lock" aria-hidden="true">🔒</span>
+        <h2 data-i18n="privTitle">Everything stays on your PC</h2>
+        <p data-i18n-html="privText">No account, no internet connection, no tracking. Chimely never sends anything anywhere. <a href="privacy.html">Read the privacy policy</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Coderax</span>
+    <a href="privacy.html" data-i18n="navPrivacy">Privacy</a>
+    <a href="mailto:help.chimely@gmail.com">help.chimely@gmail.com</a>
+    <span class="sp" data-i18n="made">Made for Windows 10 and 11</span>
+  </div>
+</footer>
+
+<script>
+  // ---------- Texts (English default, Norwegian optional) ----------
+  const NO = {
+    navTry: "Prøv", navHow: "Slik virker det", navFeatures: "Funksjoner", navPrivacy: "Personvern",
+    eyebrow: "For Windows 10 og 11",
+    h1a: "Hver app får", h1b: "sin egen lyd.",
+    lead: "Chimely spiller lyden du velger for hver app – også for hver app på telefonen via Telefonkobling. Hør hvem det er før du ser.",
+    soonSmall: "Kommer snart til", soonBig: "Microsoft Store", howBtn: "Se hvordan",
+    fine: "Gratis prøveperiode på 1 dag · Ingen konto · Virker uten nett",
+    viaPL: "· via Telefonkobling", viaPL2: "via Telefonkobling", messages: "Meldinger", winApp: "Windows-app",
+    toast1: "Emma sendte deg en Snap", toast2: "Mamma: Middag klokka seks? 🍝", toast3: "Teammøtet er flyttet til 14:00",
+    tryTitle: "Hør forskjellen", tryLead: "Tre varsler, tre lyder. Trykk på ett – du vet hvem det er uten å se.",
+    play: "Spill «Pop»", play2: "Spill «Bubble»", play3: "Spill «Chime»",
+    tryHint: "I Chimely bruker du dine egne .wav- eller .mp3-filer.",
+    howTitle: "Klart på et minutt", howLead: "Ingen kompliserte innstillinger. Velg appen, velg lyden, og fortsett dagen.",
+    s1t: "Velg en app", s1p: "Hvilken som helst Windows-app – eller hvilken som helst app på telefonen som vises via Telefonkobling.",
+    s2t: "Velg en lyd", s2p: "Velg en .wav- eller .mp3-fil og still inn volumet. Chimely slår av Windows-lyden for den appen, så du bare hører din.",
+    s3t: "Ferdig", s3p: "Chimely ligger stille i systemstatusfeltet og spiller riktig lyd, på millisekunder.",
+    featTitle: "Liten app, gjennomtenkte detaljer",
+    f1t: "Hver telefonapp for seg", f1p: "Windows ser alt fra Telefonkobling som én app. Chimely skiller Snapchat, Meldinger og resten fra hverandre.",
+    f2t: "Aldri to lyder", f2p: "Windows-lyden slås av for apper som har sin egen – og på igjen hvis du fjerner den.",
+    f3t: "Respekterer Ikke forstyrr", f3p: "Stille når Windows er stille. Eller slipp gjennom lydene som virkelig betyr noe.",
+    f4t: "Egen lyd for spesielle personer", f4p: "Spill en lyd bare når varselet nevner et navn eller et ord.",
+    f5t: "I takt med varselet", f5p: "Lydene kommer samtidig med varselet, og lyder som kommer samtidig venter pent på tur.",
+    f6t: "Lyst, mørkt eller automatisk", f6p: "Et rent Windows 11-design som følger temaet ditt. På engelsk og norsk.",
+    privTitle: "Alt blir på PC-en din",
+    privText: 'Ingen konto, ingen internettforbindelse, ingen sporing. Chimely sender aldri noe noe sted. <a href="privacy.html">Les personvernerklæringen</a>.',
+    made: "Laget for Windows 10 og 11",
+  };
+  const EN = {};
+  document.querySelectorAll("[data-i18n]").forEach(el => EN[el.dataset.i18n] = el.textContent);
+  document.querySelectorAll("[data-i18n-html]").forEach(el => EN[el.dataset.i18nHtml] = el.innerHTML);
+
+  function setLang(lang) {
+    const t = lang === "no" ? NO : EN;
+    document.documentElement.lang = lang === "no" ? "nb" : "en";
+    document.querySelectorAll("[data-i18n]").forEach(el => { const v = t[el.dataset.i18n]; if (v) el.textContent = v; });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => { const v = t[el.dataset.i18nHtml]; if (v) el.innerHTML = v; });
+    document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+    try { localStorage.setItem("lang", lang); } catch {}
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  try { if (localStorage.getItem("lang") === "no") setLang("no"); } catch {}
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Reveal on scroll ----------
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // ---------- Nav border, glow following the pointer ----------
+  const nav = document.getElementById("nav");
+  addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 10), { passive: true });
+  const glow = document.getElementById("glow");
+  if (!calm) addEventListener("pointermove", e => { glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px"; }, { passive: true });
+
+  // ---------- Notes floating up in the background ----------
+  if (!calm) {
+    const notes = document.getElementById("notes");
+    const glyphs = ["♪", "♫", "♩", "♬"];
+    for (let i = 0; i < 14; i++) {
+      const n = document.createElement("span");
+      n.className = "note";
+      n.textContent = glyphs[i % glyphs.length];
+      n.style.left = (Math.random() * 100) + "%";
+      n.style.fontSize = (14 + Math.random() * 20) + "px";
+      n.style.animationDuration = (18 + Math.random() * 22) + "s";
+      n.style.animationDelay = (-Math.random() * 40) + "s";
+      notes.appendChild(n);
+    }
+  }
+
+  // ---------- Hero: notifications arrive one by one, the bell rings ----------
+  const toasts = [...document.querySelectorAll(".toast")];
+  const bell = document.getElementById("bell");
+  const ripples = [document.getElementById("r1"), document.getElementById("r2")];
+  function ringBell() {
+    bell.classList.remove("ring"); void bell.offsetWidth; bell.classList.add("ring");
+    ripples.forEach((r, i) => { r.classList.remove("go"); void r.offsetWidth; setTimeout(() => r.classList.add("go"), i * 220); });
+  }
+  if (calm) toasts.forEach(t => t.classList.add("show"));
+  else {
+    let step = 0;
+    const cycle = () => {
+      if (step < toasts.length) { toasts[step].classList.add("show"); ringBell(); step++; setTimeout(cycle, 1500); }
+      else { setTimeout(() => { toasts.forEach(t => t.classList.remove("show")); step = 0; setTimeout(cycle, 1100); }, 4200); }
+    };
+    setTimeout(cycle, 700);
+  }
+
+  // ---------- Try it: little synthesized chimes ----------
+  let ctx;
+  const tunes = {
+    snap: [[880, 0, .09], [1320, .07, .14]],
+    msg: [[523, 0, .12], [659, .1, .12], [784, .2, .2]],
+    mail: [[1046, 0, .5], [784, .18, .6]],
+  };
+  function play(name) {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    for (const [freq, at, len] of tunes[name]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = name === "mail" ? "sine" : "triangle";
+      o.frequency.setValueAtTime(freq, now + at);
+      if (name === "msg") o.frequency.exponentialRampToValueAtTime(freq * 1.06, now + at + len);
+      g.gain.setValueAtTime(0, now + at);
+      g.gain.linearRampToValueAtTime(.22, now + at + .012);
+      g.gain.exponentialRampToValueAtTime(.0001, now + at + len + .35);
+      o.connect(g).connect(ctx.destination);
+      o.start(now + at); o.stop(now + at + len + .4);
+    }
+  }
+  document.querySelectorAll(".demo-card").forEach(card => card.addEventListener("click", () => {
+    play(card.dataset.tune);
+    card.classList.remove("playing"); void card.offsetWidth; card.classList.add("playing");
+    clearTimeout(card._t); card._t = setTimeout(() => card.classList.remove("playing"), 1400);
+    ringBell();
+  }));
+</script>
 </body>
 </html>
