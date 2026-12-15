@@ -39,6 +39,8 @@
     -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; }
+  h1, h2, h3, .lead { text-wrap: balance; }
+  p { text-wrap: pretty; }
   h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; line-height: 1.1; margin: 0; }
 
   /* ---------- Floating background ---------- */
@@ -283,6 +285,16 @@
   }
   .tabs button.on { background: linear-gradient(135deg, var(--violet), var(--blue)); color: #fff; }
   .tabs:empty { display: none; }
+  .shot-bar { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
+  .shot-bar .tabs { margin-top: 0; }
+  .themes { display: none; gap: 2px; padding: 4px; border-radius: 999px; border: 1px solid var(--stroke); background: var(--card); }
+  .themes.has { display: inline-flex; }
+  .themes button {
+    display: grid; place-items: center; width: 38px; height: 34px; border: 0; border-radius: 999px;
+    background: none; color: var(--muted); cursor: pointer; transition: background .25s, color .25s;
+  }
+  .themes button svg { width: 18px; height: 18px; }
+  .themes button.on { background: var(--card-strong); color: #fff; }
   .window {
     margin: 46px auto 0; max-width: 1040px; perspective: 1600px;
     transform: perspective(1600px) rotateX(22deg) translateY(70px) scale(.92); opacity: 0;
@@ -455,7 +467,13 @@
     <div class="wrap center">
       <h2 class="reveal" data-i18n="shotTitle">Right at home in Windows 11</h2>
       <p class="lead reveal d1" data-i18n="shotLead">Clean and calm, in light or dark — just like the rest of your PC.</p>
-      <div class="tabs reveal d2" id="tabs" role="tablist"></div>
+      <div class="shot-bar reveal d2">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="themes" id="themes" role="group" aria-label="Theme">
+          <button type="button" data-theme="dark" class="on" aria-label="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5Z"/></svg></button>
+          <button type="button" data-theme="light" aria-label="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
+        </div>
+      </div>
       <div class="window" id="win">
         <div class="frame" id="frame">
           <img id="shot" width="1920" height="1148" loading="lazy" alt="">
@@ -633,14 +651,24 @@
     { src: "assets/screens/settings.webp", small: "assets/screens/settings-960.webp", en: "Settings", no: "Innstillinger" },
   ];
   const tabs = document.getElementById("tabs"), shot = document.getElementById("shot");
-  let shotIndex = 0;
+  let shotIndex = 0, shotTheme = "dark";
+  const themes = document.getElementById("themes");
+  // Light screenshots: add light/lightSmall to an entry above; the sun/moon switch appears by itself.
+  themes.classList.toggle("has", SHOTS.some(s => s.light));
+  themes.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    shotTheme = b.dataset.theme;
+    themes.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    showShot(shotIndex);
+  }));
   function lang() { return document.documentElement.lang === "nb" ? "no" : "en"; }
   function showShot(i) {
     shotIndex = i;
     const s = SHOTS[i];
     const swap = () => {
-      shot.src = s.src;
-      shot.srcset = `${s.small} 960w, ${s.src} 1920w`;
+      const light = shotTheme === "light" && s.light;
+      const big = light ? s.light : s.src, small = light ? (s.lightSmall || s.light) : s.small;
+      shot.src = big;
+      shot.srcset = `${small} 960w, ${big} 1920w`;
       shot.sizes = "(max-width: 1100px) 100vw, 1040px";
       shot.alt = "Chimely — " + s[lang()];
       shot.classList.remove("fade");
