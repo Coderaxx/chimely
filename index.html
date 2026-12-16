@@ -838,6 +838,7 @@
   call.addEventListener("click", () => {
     if (call.classList.contains("ringing")) return hangUp();
     const a = play("call");
+    a.volume = 0.25; // the ringtone is long and full; keep it well below the short sounds
     a.onended = hangUp;
     call.classList.add("ringing"); call.setAttribute("aria-pressed", "true");
     ringBell(); ringTimer = setInterval(ringBell, 2200);
