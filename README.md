@@ -8,3 +8,7 @@ Website for Chimely, a Windows app that plays a custom notification sound for ev
 
 The site is plain HTML (`index.html`), served by GitHub Pages. English is the default; Norwegian is
 available with the EN/NO switch.
+
+## Sounds
+
+The demo sounds in `assets/sounds/` come from Pixabay (Pixabay Content License) and were trimmed and level-matched for the site.
