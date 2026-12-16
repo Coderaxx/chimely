@@ -729,15 +729,15 @@
   }
   if (calm) toasts.forEach(t => t.classList.add("show"));
   else {
-    let step = 0, callBell;
+    let step = 0;
     const heroCall = document.getElementById("heroCall");
     const cycle = () => {
       if (step < toasts.length) {
         const t = toasts[step]; t.classList.add("show"); ringBell(); step++;
-        if (t === heroCall) { setTimeout(() => t.classList.add("ringing"), 700); callBell = setInterval(ringBell, 1800); }
+        if (t === heroCall) setTimeout(() => t.classList.add("ringing"), 700);
         setTimeout(cycle, t === heroCall ? 600 : 1500);
       }
-      else { setTimeout(() => { clearInterval(callBell); heroCall.classList.remove("ringing"); toasts.forEach(t => t.classList.remove("show")); step = 0; setTimeout(cycle, 1100); }, 5200); }
+      else { setTimeout(() => { heroCall.classList.remove("ringing"); toasts.forEach(t => t.classList.remove("show")); step = 0; setTimeout(cycle, 1100); }, 5200); }
     };
     setTimeout(cycle, 700);
   }
