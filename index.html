@@ -820,7 +820,7 @@
   // ---------- Try it: real sounds (assets/sounds) ----------
   const sounds = {};
   function sound(name) { return sounds[name] ||= new Audio(`assets/sounds/${name}.mp3`); }
-  function play(name) { const a = sound(name); a.currentTime = 0; a.play().catch(() => {}); return a; }
+  function play(name) { const a = sound(name); a.volume = 0.4; a.currentTime = 0; a.play().catch(() => {}); return a; }
   document.querySelectorAll(".demo-card[data-tune]").forEach(card => card.addEventListener("click", () => {
     play(card.dataset.tune);
     card.classList.remove("playing"); void card.offsetWidth; card.classList.add("playing");
@@ -838,7 +838,7 @@
   call.addEventListener("click", () => {
     if (call.classList.contains("ringing")) return hangUp();
     const a = play("call");
-    a.volume = 0.25; // the ringtone is long and full; keep it well below the short sounds
+    a.volume = 0.25; // the ringtone is long and full, so it stays below the notification sounds (40%)
     a.onended = hangUp;
     call.classList.add("ringing"); call.setAttribute("aria-pressed", "true");
     ringBell(); ringTimer = setInterval(ringBell, 2200);
