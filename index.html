@@ -3,13 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chimely — a notification sound for every app</title>
-<meta name="description" content="Chimely gives every Windows app its own notification sound — even each app on your phone through Phone Link.">
+<title>Chimely — custom notification sounds for every Windows app</title>
+<meta name="description" content="Chimely gives every Windows app its own notification sound — even each app on your phone through Phone Link, like Snapchat, Messages and WhatsApp. Hear who it is before you look. For Windows 10 and 11.">
+<meta name="keywords" content="custom notification sound Windows, notification sound per app, Phone Link notification sound, change notification sound Windows 11, Windows 10 notification sounds, Snapchat sound PC, Chimely">
+<meta name="author" content="Coderax">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://coderax.me/chimely/">
+<meta property="og:site_name" content="Chimely">
 <meta property="og:title" content="Chimely — a notification sound for every app">
-<meta property="og:description" content="Give every Windows app its own notification sound — even each app on your phone through Phone Link.">
+<meta property="og:description" content="Give every Windows app its own notification sound — even each app on your phone through Phone Link. Hear who it is before you look.">
+<meta property="og:url" content="https://coderax.me/chimely/">
 <meta property="og:image" content="https://coderax.me/chimely/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Chimely: notifications from different apps, each with its own sound">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="nb_NO">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chimely — a notification sound for every app">
+<meta name="twitter:description" content="Give every Windows app its own notification sound — even each app on your phone through Phone Link.">
+<meta name="twitter:image" content="https://coderax.me/chimely/assets/og.png">
+<meta name="application-name" content="Chimely">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://coderax.me/chimely/#app",
+      "name": "Chimely",
+      "description": "Chimely plays the notification sound you choose for each Windows app, and for each app on your phone that reaches your PC through Phone Link. Free 1-day trial, no account, works offline.",
+      "url": "https://coderax.me/chimely/",
+      "image": "https://coderax.me/chimely/assets/og.png",
+      "screenshot": [
+        "https://coderax.me/chimely/assets/screens/sounds.webp",
+        "https://coderax.me/chimely/assets/screens/activity.webp",
+        "https://coderax.me/chimely/assets/screens/settings.webp"
+      ],
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows 10, Windows 11",
+      "inLanguage": ["en", "nb"],
+      "featureList": [
+        "A different notification sound for every Windows app",
+        "A different sound for every phone app through Phone Link",
+        "Custom .wav and .mp3 files with their own volume",
+        "Sounds for notifications that mention a name or word",
+        "Respects Do Not Disturb",
+        "Runs offline, no account, no tracking"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "20.00",
+        "priceCurrency": "NOK",
+        "availability": "https://schema.org/PreOrder",
+        "url": "https://coderax.me/chimely/"
+      },
+      "publisher": { "@id": "https://coderax.me/chimely/#org" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://coderax.me/chimely/#org",
+      "name": "Coderax",
+      "email": "help.chimely@gmail.com",
+      "logo": "https://coderax.me/chimely/assets/icon.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://coderax.me/chimely/#site",
+      "url": "https://coderax.me/chimely/",
+      "name": "Chimely",
+      "publisher": { "@id": "https://coderax.me/chimely/#org" }
+    }
+  ]
+}
+</script>
 <meta name="theme-color" content="#14112b">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="assets/icon.png">
@@ -272,6 +341,123 @@
   .call .act svg { width: 26px; height: 26px; fill: currentColor; }
   .demo-card.call.ringing { --amp: .5deg; border-color: rgba(74, 222, 128, .7); animation: sway 1.8s ease-in-out infinite; }
 
+
+  /* ---------- Before / after switch ---------- */
+  .ab {
+    position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; margin-top: 34px; padding: 5px;
+    border-radius: 999px; border: 1px solid var(--stroke); background: var(--card);
+  }
+  .ab button {
+    position: relative; z-index: 1; border: 0; background: none; color: var(--muted); cursor: pointer;
+    font: inherit; font-size: 15px; font-weight: 600; padding: 10px 22px; border-radius: 999px; transition: color .3s;
+  }
+  .ab button.on { color: #fff; }
+  .ab .pill {
+    position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 999px;
+    background: linear-gradient(135deg, var(--violet), var(--blue)); box-shadow: 0 8px 24px -8px rgba(124, 92, 246, .8);
+    transition: transform .5s var(--ease), background .5s;
+    transform: translateX(100%);
+  }
+  .ab.plain .pill { transform: none; background: linear-gradient(135deg, #52525b, #3f3f46); box-shadow: none; }
+  .ab-note { margin: 14px 0 0; font-size: 15px; color: var(--muted); min-height: 1.6em; }
+  .ab-note .off, .plainmode .ab-note .on { display: none; }
+  .plainmode .ab-note .off { display: inline; }
+  .demo .av { transition: filter .5s; }
+  .demo .alt { display: none; }
+  .demo.plain .alt { display: inline; }
+  .demo.plain .orig { display: none; }
+  .demo.plain .call.ringing .start { display: none; }
+  .demo.plain .av { filter: grayscale(1) brightness(.75); }
+  .demo.plain .demo-card { border-style: dashed; }
+
+  /* ---------- From pocket to PC (scroll story) ---------- */
+  .flow { position: relative; height: 340vh; padding: 0; }
+  .flow-sticky { position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden; }
+  .flow-sticky > .wrap { height: 100%; display: flex; flex-direction: column; padding-top: 96px; padding-bottom: 28px; }
+  .flow-head h2 { margin: 0; }
+  .flow-head .lead { margin-top: 12px; }
+  .flow-stage { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 40px; min-height: 0; padding: 10px 20px 0; }
+  .phone {
+    flex: none; width: 230px; height: 460px; padding: 9px; border-radius: 42px; position: relative;
+    background: linear-gradient(145deg, #2a2745, #0b0a16); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), inset 0 0 0 1.5px rgba(255, 255, 255, .16);
+  }
+  .phone-screen {
+    position: relative; height: 100%; border-radius: 34px; overflow: hidden; text-align: center;
+    background: radial-gradient(circle at 25% 15%, rgba(124, 92, 246, .95), transparent 55%), radial-gradient(circle at 85% 95%, rgba(236, 72, 153, .8), transparent 55%), #1b1640;
+  }
+  .phone-screen::before { content: ""; position: absolute; top: 10px; left: 50%; width: 76px; height: 22px; margin-left: -38px; border-radius: 99px; background: #000; }
+  .phone .clock { font-size: 58px; font-weight: 300; letter-spacing: -.03em; line-height: 1; margin-top: 62px; }
+  .phone .date { font-size: 13px; color: rgba(255, 255, 255, .8); margin-top: 6px; }
+  .phone .pslot { position: absolute; left: 11px; right: 11px; top: 176px; height: 60px; }
+  .phone .bar { position: absolute; bottom: 8px; left: 50%; width: 90px; height: 4px; margin-left: -45px; border-radius: 9px; background: rgba(255, 255, 255, .7); }
+  .phone .glowring { position: absolute; inset: -2px; border-radius: 44px; border: 2px solid var(--c, #c4b5fd); opacity: 0; pointer-events: none; }
+  .phone.buzz .glowring { animation: phonebuzz .7s var(--ease); }
+  @keyframes phonebuzz { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+  .laptop { flex: 0 1 600px; min-width: 0; }
+  .lscreen {
+    position: relative; aspect-ratio: 16 / 10; border-radius: 16px 16px 6px 6px; overflow: hidden;
+    border: 10px solid #17152b; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), 0 0 0 1.5px rgba(255, 255, 255, .12);
+    background: radial-gradient(ellipse at 50% 120%, #3b82f6 0%, transparent 60%), radial-gradient(ellipse at 15% 10%, rgba(124, 92, 246, .9), transparent 55%), radial-gradient(ellipse at 90% 20%, rgba(236, 72, 153, .55), transparent 50%), #110f26;
+  }
+  .lscreen .taskbar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 30px; display: flex; align-items: center; justify-content: center; gap: 7px;
+    background: rgba(16, 14, 34, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid rgba(255, 255, 255, .08);
+  }
+  .taskbar i { width: 16px; height: 16px; border-radius: 4px; background: rgba(255, 255, 255, .25); }
+  .taskbar i:first-child { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+  .taskbar img { width: 18px; height: 18px; }
+  .taskbar .tray { position: absolute; right: 12px; font-size: 11px; color: rgba(255, 255, 255, .85); }
+  .lscreen .speaker { position: absolute; left: 50%; top: 42%; width: 90px; height: 90px; margin: -45px 0 0 -45px; pointer-events: none; }
+  .speaker span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c, #c4b5fd); opacity: 0; }
+  .speaker.go span { animation: wave 1.3s var(--ease); }
+  .speaker.go span:nth-child(2) { animation-delay: .2s; }
+  .speaker.go span:nth-child(3) { animation-delay: .4s; }
+  .lbase { height: 14px; margin: 0 -7%; border-radius: 0 0 16px 16px; background: linear-gradient(#2c2949, #121026); box-shadow: 0 20px 40px -20px #000; }
+  .lbase::before { content: ""; display: block; width: 18%; height: 5px; margin: 0 auto; border-radius: 0 0 8px 8px; background: #0b0a16; }
+  .flow-arc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .flow-arc path { fill: none; stroke: url(#arcGrad); stroke-width: 2; stroke-dasharray: 4 9; stroke-linecap: round; opacity: .55; animation: dash 1.2s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -26; } }
+  .fly {
+    position: absolute; left: 0; top: 0; width: 260px; transform-origin: 0 0; opacity: 0; will-change: transform, opacity;
+    display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: center; padding: 11px 13px; border-radius: 15px; text-align: left;
+    background: rgba(30, 26, 60, .86); border: 1px solid var(--stroke); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .9);
+  }
+  .fly .av { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-weight: 700; color: #fff; }
+  .fly b { display: block; font-size: 13.5px; line-height: 1.3; }
+  .fly small { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+  .fly .chip {
+    grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #fff;
+    background: var(--c); padding: 1px 9px 1px 7px; border-radius: 999px; opacity: 0; transform: scale(.6); transition: opacity .3s, transform .4s var(--ease);
+  }
+  .fly.landed .chip { opacity: 1; transform: none; }
+  .fly.landed .bars i { animation: eq .8s ease-in-out 3; }
+  .fly.landed { animation: landpop .6s var(--ease); }
+  @keyframes landpop { 0% { box-shadow: 0 0 0 0 var(--c); } 100% { box-shadow: 0 0 0 16px transparent; } }
+  .fly.callfly { background: linear-gradient(120deg, rgba(22, 101, 52, .8), rgba(30, 26, 60, .88) 65%); border-color: rgba(74, 222, 128, .4); }
+  .fly.callfly .av { border-radius: 50%; background: linear-gradient(135deg, #f472b6, #a855f7); }
+  .fly.callfly.landed { animation: landpop .6s var(--ease), shimmy 1.8s ease-in-out .6s infinite; }
+  @keyframes shimmy {
+    0%, 56%, 100% { translate: 0 0; }
+    8% { translate: -3px 0; } 18% { translate: 3px 0; } 28% { translate: -2px 0; } 38% { translate: 1.5px 0; } 48% { translate: -.5px 0; }
+  }
+  .flow-foot { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 18px; }
+  .sound-btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted);
+    border: 1px solid var(--stroke); background: var(--card); padding: 8px 16px; border-radius: 999px; transition: color .3s, background .3s, border-color .3s;
+  }
+  .sound-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sound-btn .w { opacity: 0; transition: opacity .3s; }
+  .sound-btn[aria-pressed="true"] { color: #fff; border-color: rgba(196, 181, 253, .6); background: rgba(124, 92, 246, .3); }
+  .sound-btn[aria-pressed="true"] .w { opacity: 1; }
+  .sound-btn[aria-pressed="true"] .x { opacity: 0; }
+  .scroll-hint { font-size: 13px; color: var(--faint); display: inline-flex; align-items: center; gap: 6px; transition: opacity .4s; }
+  .scroll-hint i { display: inline-block; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { translate: 0 4px; } }
+  .flow-foot { position: relative; }
+  .scroll-hint { position: absolute; left: 50%; bottom: -24px; translate: -50% 0; white-space: nowrap; }
+  .flow.done .scroll-hint { opacity: 0; }
+
   /* ---------- Steps ---------- */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 58px; counter-reset: s; }
   .step { padding: 30px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--stroke); position: relative; }
@@ -398,7 +584,29 @@
     section { padding: 80px 0; }
     .private { padding: 40px 24px; }
   }
+  @media (max-width: 900px) {
+    .flow-stage { flex-direction: column; justify-content: center; gap: 30px; padding: 6px 0 0; }
+    .phone { width: 150px; height: 300px; padding: 6px; border-radius: 30px; }
+    .phone-screen { border-radius: 25px; }
+    .phone-screen::before { width: 50px; height: 15px; margin-left: -25px; top: 7px; }
+    .phone .clock { font-size: 36px; margin-top: 38px; }
+    .phone .date { font-size: 10px; }
+    .phone .pslot { left: 7px; right: 7px; top: 108px; }
+    .laptop { flex: none; width: min(460px, 100%); }
+    .flow-head .lead { font-size: 16px; }
+  }
   @media (max-width: 560px) {
+    .ab button { padding: 9px 14px; font-size: 14px; }
+    .flow-sticky > .wrap { padding-top: 80px; padding-bottom: 16px; }
+    .flow-head h2 { font-size: 28px; }
+    .flow-head .lead { font-size: 15px; margin-top: 8px; }
+    .flow-stage { gap: 18px; }
+    .phone { width: 124px; height: 248px; padding: 5px; border-radius: 26px; }
+    .phone-screen { border-radius: 22px; }
+    .phone .clock { font-size: 30px; margin-top: 30px; }
+    .phone .date { font-size: 9px; }
+    .phone .pslot { left: 6px; right: 6px; top: 86px; height: 44px; }
+    .flow-foot { margin-top: 10px; }
     .stage { height: 510px; }
     .bell, .ripple { display: none; }
     .toast { width: 86%; }
@@ -418,6 +626,10 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .reveal, .toast, .window { opacity: 1; transform: none; }
     .lockbox .shackle { transform: none; }
+    .flow { height: auto; }
+    .flow-sticky { position: relative; height: auto; min-height: 0; }
+    .flow-sticky > .wrap { height: auto; }
+    .flow-stage { min-height: 520px; }
   }
 </style>
 </head>
@@ -492,35 +704,81 @@
     </div>
   </section>
 
+  <!-- From pocket to PC: notifications fly from the phone to the PC as you scroll -->
+  <section class="flow" id="flow">
+    <div class="flow-sticky" id="flowSticky">
+      <svg class="flow-arc" id="flowArc" aria-hidden="true">
+        <defs><linearGradient id="arcGrad" x1="0" x2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs>
+        <path id="arcPath" d=""/>
+      </svg>
+      <div class="wrap">
+        <div class="flow-head center">
+          <h2 data-i18n="flowTitle">From your pocket to your PC</h2>
+          <p class="lead" data-i18n="flowLead">Phone Link brings your phone's notifications to Windows. Chimely gives each one its own sound.</p>
+        </div>
+        <div class="flow-stage" aria-hidden="true">
+          <div class="phone" id="phone">
+            <div class="phone-screen"><div class="clock">09:41</div><div class="date" data-i18n="flowDate">Friday, December 18</div><div class="pslot" id="pslot"></div><div class="bar"></div></div>
+            <div class="glowring"></div>
+          </div>
+          <div class="laptop">
+            <div class="lscreen" id="lscreen">
+              <div class="speaker" id="speaker"><span></span><span></span><span></span></div>
+              <div class="taskbar" id="taskbar"><i></i><i></i><img src="assets/icon.png" alt=""><i></i><i></i><span class="tray">09:41</span></div>
+            </div>
+            <div class="lbase"></div>
+          </div>
+        </div>
+        <div class="flow-foot">
+          <button class="sound-btn" id="flowSound" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg>
+            <span data-i18n="flowSound">Play the sounds</span>
+          </button>
+          <span class="scroll-hint"><i></i><span data-i18n="flowHint">Keep scrolling</span></span>
+        </div>
+      </div>
+      <div class="fly" data-snd="snap" style="--c:#eab308"><span class="av" style="background:#eab308">S</span><span><b>Snapchat</b><small data-i18n="toast1">Emma sent you a Snap</small></span><span class="chip"><span class="bars"><i></i><i></i><i></i><i></i></span>Pop</span></div>
+      <div class="fly" data-snd="msg" style="--c:#22c55e"><span class="av" style="background:#22c55e">M</span><span><b data-i18n="messages">Messages</b><small data-i18n="toast2">Mom: Dinner at six? 🍝</small></span><span class="chip"><span class="bars"><i></i><i></i><i></i><i></i></span>Bubble</span></div>
+      <div class="fly" data-snd="teams" style="--c:#6366f1"><span class="av" style="background:#6366f1">T</span><span><b>Teams</b><small data-i18n="toast4">Jonas: Got a minute?</small></span><span class="chip"><span class="bars"><i></i><i></i><i></i><i></i></span>Ping</span></div>
+      <div class="fly callfly" data-snd="call" style="--c:#16a34a"><span class="av">M</span><span><b data-i18n="callName">Mom</b><small data-i18n="callVia">Incoming call · via Phone Link</small></span><span class="chip"><span class="bars"><i></i><i></i><i></i><i></i></span>Groove</span></div>
+    </div>
+  </section>
+
   <!-- Try it -->
   <section id="try">
     <div class="wrap center">
       <h2 class="reveal" data-i18n="tryTitle">Hear the difference</h2>
       <p class="lead reveal d1" data-i18n="tryLead">Messages, mail and calls, each with its own sound. Tap one and listen.</p>
-      <div class="demo">
+      <div class="ab reveal d2" id="ab" role="group" aria-label="Before and after">
+        <span class="pill"></span>
+        <button type="button" data-mode="plain" aria-pressed="false" data-i18n="abOff">Without Chimely</button>
+        <button type="button" data-mode="chimely" class="on" aria-pressed="true" data-i18n="abOn">With Chimely</button>
+      </div>
+      <p class="ab-note reveal d2"><span class="on" data-i18n="abNoteOn">Every app has its own sound. You know who it is.</span><span class="off" data-i18n="abNoteOff">Every app makes the same sound. Was that Snapchat or your boss?</span></p>
+      <div class="demo" id="demo">
         <button class="demo-card reveal d1" data-tune="snap" type="button">
           <span class="wave"></span><span class="wave"></span>
           <span class="top"><span class="av" style="background:#eab308">S</span><span><b>Snapchat</b><span class="via" data-i18n="viaPL2">via Phone Link</span></span></span>
           <p data-i18n="toast1">Emma sent you a Snap</p>
-          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span data-i18n="play">Play “Pop”</span></span>
+          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="orig" data-i18n="play">Play “Pop”</span><span class="alt" data-i18n="playDefault">Play “Windows default”</span></span>
         </button>
         <button class="demo-card reveal d2" data-tune="msg" type="button">
           <span class="wave"></span><span class="wave"></span>
           <span class="top"><span class="av" style="background:#22c55e">M</span><span><b data-i18n="messages">Messages</b><span class="via" data-i18n="viaPL2">via Phone Link</span></span></span>
           <p data-i18n="toast2">Mom: Dinner at six? 🍝</p>
-          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span data-i18n="play2">Play “Bubble”</span></span>
+          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="orig" data-i18n="play2">Play “Bubble”</span><span class="alt" data-i18n="playDefault">Play “Windows default”</span></span>
         </button>
         <button class="demo-card reveal d3" data-tune="mail" type="button">
           <span class="wave"></span><span class="wave"></span>
           <span class="top"><span class="av" style="background:#3b82f6">O</span><span><b>Outlook</b><span class="via" data-i18n="winApp">Windows app</span></span></span>
           <p data-i18n="toast3">Team meeting moved to 14:00</p>
-          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span data-i18n="play3">Play “Chime”</span></span>
+          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="orig" data-i18n="play3">Play “Chime”</span><span class="alt" data-i18n="playDefault">Play “Windows default”</span></span>
         </button>
         <button class="demo-card reveal d4" data-tune="teams" type="button">
           <span class="wave"></span><span class="wave"></span>
           <span class="top"><span class="av" style="background:#6366f1">T</span><span><b>Teams</b><span class="via" data-i18n="winApp">Windows app</span></span></span>
           <p data-i18n="toast4">Jonas: Got a minute?</p>
-          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span data-i18n="play4">Play “Ping”</span></span>
+          <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="orig" data-i18n="play4">Play “Ping”</span><span class="alt" data-i18n="playDefault">Play “Windows default”</span></span>
         </button>
         <button class="demo-card call reveal d2" id="call" type="button" aria-pressed="false">
           <span class="who"><span class="halo"></span><span class="halo"></span><span class="av">M</span></span>
@@ -528,7 +786,7 @@
             <span class="via" data-i18n="callVia">Incoming call · via Phone Link</span>
             <b data-i18n="callName">Mom</b>
             <span class="sub" data-i18n="callSub">Mobile · calling…</span>
-            <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="start" data-i18n="callPlay">Play ringtone “Groove”</span><span class="stop" data-i18n="callStop">Ringing… tap to stop</span></span>
+            <span class="play"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="start orig" data-i18n="callPlay">Play ringtone “Groove”</span><span class="start alt" data-i18n="callDefault">Play the default ringtone</span><span class="stop" data-i18n="callStop">Ringing… tap to stop</span></span>
           </span>
           <span class="acts" aria-hidden="true">
             <span class="act dec"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></span>
@@ -659,6 +917,11 @@
     callVia: "Innkommende anrop · via Telefonkobling", callName: "Mamma", callSub: "Mobil · ringer …",
     callPlay: "Spill ringetonen «Groove»", callStop: "Ringer … trykk for å stoppe",
     tryHint: "I Chimely bruker du dine egne .wav- eller .mp3-filer.",
+    abOff: "Uten Chimely", abOn: "Med Chimely",
+    abNoteOn: "Hver app har sin egen lyd. Du vet hvem det er.", abNoteOff: "Alle apper lager samme lyd. Var det Snapchat eller sjefen?",
+    playDefault: "Spill «Windows-standard»", callDefault: "Spill standard ringetone",
+    flowTitle: "Fra lomma til PC-en", flowLead: "Telefonkobling sender varslene fra telefonen til Windows. Chimely gir hvert av dem sin egen lyd.",
+    flowDate: "Fredag 18. desember", flowSound: "Spill lydene", flowHint: "Fortsett å scrolle",
     howTitle: "Klart på et minutt", howLead: "Ingen kompliserte innstillinger. Velg appen, velg lyden, og fortsett dagen.",
     s1t: "Velg en app", s1p: "Hvilken som helst Windows-app\u00a0– eller hvilken som helst app på telefonen som vises via Telefonkobling.",
     s2t: "Velg en lyd", s2p: "Velg en .wav- eller .mp3-fil og still inn volumet. Chimely slår av Windows-lyden for den appen, så du bare hører din.",
@@ -817,12 +1080,53 @@
     }), { threshold: 0.6 }).observe(lock);
   }
 
-  // ---------- Try it: real sounds (assets/sounds) ----------
+  // ---------- Sounds (assets/sounds) and the plain "Windows default" stand-ins ----------
   const sounds = {};
   function sound(name) { return sounds[name] ||= new Audio(`assets/sounds/${name}.mp3`); }
-  function play(name) { const a = sound(name); a.volume = 0.4; a.currentTime = 0; a.play().catch(() => {}); return a; }
+  function play(name, volume = 0.4) { const a = sound(name); a.volume = volume; a.currentTime = 0; a.play().catch(() => {}); return a; }
+  let actx;
+  function audioCtx() { return actx ||= new (window.AudioContext || window.webkitAudioContext)(); }
+  // One generic "ding" that every app gets without Chimely (synthesized here, not a Windows sound file).
+  function plainDing() {
+    const c = audioCtx(), t = c.currentTime;
+    for (const [f, g] of [[740, .16], [1480, .04]]) {
+      const o = c.createOscillator(), v = c.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .01); v.gain.exponentialRampToValueAtTime(.0001, t + .7);
+      o.connect(v).connect(c.destination); o.start(t); o.stop(t + .75);
+    }
+  }
+  // A plain old double ring, three times.
+  function plainRing() {
+    const c = audioCtx(), t = c.currentTime, out = c.createGain();
+    out.gain.value = .07; out.connect(c.destination);
+    for (let r = 0; r < 3; r++) for (const at of [0, .6]) {
+      const s0 = t + r * 3 + at;
+      for (const f of [440, 480]) {
+        const o = c.createOscillator(), v = c.createGain();
+        o.frequency.value = f;
+        v.gain.setValueAtTime(0, s0); v.gain.linearRampToValueAtTime(1, s0 + .02);
+        v.gain.setValueAtTime(1, s0 + .38); v.gain.linearRampToValueAtTime(0, s0 + .42);
+        o.connect(v).connect(out); o.start(s0); o.stop(s0 + .45);
+      }
+    }
+    return out;
+  }
+
+  // ---------- Try it: before / after ----------
+  const ab = document.getElementById("ab"), demo = document.getElementById("demo");
+  let plainMode = false;
+  ab.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    plainMode = b.dataset.mode === "plain";
+    ab.classList.toggle("plain", plainMode);
+    demo.classList.toggle("plain", plainMode);
+    document.getElementById("try").classList.toggle("plainmode", plainMode);
+    ab.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    if (call.classList.contains("ringing")) hangUp();
+  }));
+
   document.querySelectorAll(".demo-card[data-tune]").forEach(card => card.addEventListener("click", () => {
-    play(card.dataset.tune);
+    if (plainMode) plainDing(); else play(card.dataset.tune);
     card.classList.remove("playing"); void card.offsetWidth; card.classList.add("playing");
     clearTimeout(card._t); card._t = setTimeout(() => card.classList.remove("playing"), 1400);
     ringBell();
@@ -830,19 +1134,121 @@
 
   // Incoming call: ring (and sway) until the ringtone ends or the card is tapped again.
   const call = document.getElementById("call");
-  let ringTimer;
+  let ringTimer, plainOut, plainEnd;
   function hangUp() {
     call.classList.remove("ringing"); call.setAttribute("aria-pressed", "false");
-    clearInterval(ringTimer); const a = sounds.call; if (a) { a.pause(); a.currentTime = 0; }
+    clearInterval(ringTimer); clearTimeout(plainEnd);
+    const a = sounds.call; if (a) { a.pause(); a.currentTime = 0; }
+    if (plainOut) { plainOut.disconnect(); plainOut = null; }
   }
   call.addEventListener("click", () => {
     if (call.classList.contains("ringing")) return hangUp();
-    const a = play("call");
-    a.volume = 0.25; // the ringtone is long and full, so it stays below the notification sounds (40%)
-    a.onended = hangUp;
+    if (plainMode) { plainOut = plainRing(); plainEnd = setTimeout(hangUp, 7200); }
+    else {
+      const a = play("call", 0.25); // the ringtone is long and full, so it stays below the notification sounds
+      a.onended = hangUp;
+    }
     call.classList.add("ringing"); call.setAttribute("aria-pressed", "true");
     ringBell(); ringTimer = setInterval(ringBell, 2200);
   });
+
+  // ---------- From pocket to PC: scroll-driven flight ----------
+  (() => {
+    const flow = document.getElementById("flow"), sticky = document.getElementById("flowSticky");
+    const phone = document.getElementById("phone"), pslot = document.getElementById("pslot");
+    const lscreen = document.getElementById("lscreen"), taskbar = document.getElementById("taskbar");
+    const speaker = document.getElementById("speaker"), arcPath = document.getElementById("arcPath");
+    const flies = [...flow.querySelectorAll(".fly")];
+    const soundBtn = document.getElementById("flowSound");
+    let soundOn = false, callAudio;
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn; soundBtn.setAttribute("aria-pressed", soundOn);
+      if (soundOn) audioCtx().resume?.(); // unlock audio on this tap
+    });
+
+    const W = 260; // .fly width in CSS pixels before scaling
+    const timeline = flies.map((_, i) => { const a = .06 + i * .2; return { a, f: a + .07, l: a + .17 }; });
+    const landed = flies.map(() => false);
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const clamp01 = t => Math.max(0, Math.min(1, t));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function rel(el) {
+      const r = el.getBoundingClientRect(), o = sticky.getBoundingClientRect();
+      return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+    }
+
+    function land(i, fly) {
+      fly.classList.add("landed");
+      phone.style.setProperty("--c", getComputedStyle(fly).getPropertyValue("--c"));
+      speaker.style.setProperty("--c", getComputedStyle(fly).getPropertyValue("--c"));
+      speaker.classList.remove("go"); void speaker.offsetWidth; speaker.classList.add("go");
+      if (!soundOn) return;
+      const name = fly.dataset.snd;
+      if (name === "call") {
+        callAudio = play("call", 0.25);
+        setTimeout(() => { if (callAudio) { callAudio.pause(); callAudio = null; } }, 3500);
+      } else play(name);
+    }
+    function launch(fly) {
+      phone.style.setProperty("--c", getComputedStyle(fly).getPropertyValue("--c"));
+      phone.classList.remove("buzz"); void phone.offsetWidth; phone.classList.add("buzz");
+    }
+
+    let launched = flies.map(() => false);
+    function frame() {
+      const total = flow.offsetHeight - sticky.offsetHeight;
+      const p = calm ? 1 : clamp01(-flow.getBoundingClientRect().top / Math.max(1, total));
+      flow.classList.toggle("done", p > .08);
+
+      const ps = rel(pslot), sc = rel(lscreen), tb = rel(taskbar);
+      const sp = ps.w / W;
+      const sl = Math.min(.92, (sc.w * .5) / W);
+      const n = flies.length;
+      flies.forEach((fly, i) => {
+        const h = fly.offsetHeight, { a, f, l } = timeline[i];
+        const start = { x: ps.x, y: ps.y + (ps.h - h * sp) / 2, s: sp };
+        // Stack upward from the taskbar; on small screens the cards overlap like a notification pile.
+        const hs = h * sl, avail = tb.y - sc.y - 20, step = Math.min(hs + 8, (avail - hs) / (n - 1));
+        const end = { x: sc.x + sc.w - 12 - W * sl, y: tb.y - 10 - hs - (n - 1 - i) * step, s: sl };
+        let x, y, s, o, r = 0;
+        if (p < a) { x = start.x; y = start.y + 14; s = sp; o = 0; }
+        else if (p < f) { const t = clamp01((p - a) / .03); x = start.x; y = start.y + 14 * (1 - t); s = sp; o = t; }
+        else if (p < l) {
+          const t = ease((p - f) / (l - f));
+          const mx = (start.x + end.x) / 2, my = (start.y + end.y) / 2;
+          const dx = end.x - start.x, dy = end.y - start.y, d = Math.hypot(dx, dy);
+          const cx = mx + dy / d * d * .32, cy = my - dx / d * d * .32; // bow the path to one side
+          x = (1 - t) ** 2 * start.x + 2 * (1 - t) * t * cx + t * t * end.x;
+          y = (1 - t) ** 2 * start.y + 2 * (1 - t) * t * cy + t * t * end.y;
+          s = lerp(sp, sl, t); o = 1; r = Math.sin(t * Math.PI) * -8;
+        } else { x = end.x; y = end.y; s = sl; o = 1; }
+        fly.style.opacity = o;
+        fly.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
+
+        const isLaunched = p >= f;
+        if (isLaunched && !launched[i] && !calm) launch(fly);
+        launched[i] = isLaunched;
+        const isLanded = p >= l;
+        if (isLanded && !landed[i]) { calm ? fly.classList.add("landed") : land(i, fly); }
+        if (!isLanded && landed[i]) fly.classList.remove("landed");
+        landed[i] = isLanded;
+
+        if (i === 0) { // the dashed path from the phone to the PC
+          const sx = start.x + W * sp / 2, sy = start.y + h * sp / 2, ex = sc.x + sc.w * .5, ey = sc.y + sc.h * .4;
+          const dx = ex - sx, dy = ey - sy, d = Math.hypot(dx, dy) || 1;
+          const cx = (sx + ex) / 2 + dy / d * d * .32, cy = (sy + ey) / 2 - dx / d * d * .32;
+          arcPath.setAttribute("d", `M${sx},${sy} Q${cx},${cy} ${ex},${ey}`);
+        }
+      });
+    }
+    let queued = false;
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } };
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", request);
+    addEventListener("load", request);
+    request();
+  })();
 </script>
 </body>
 </html>
