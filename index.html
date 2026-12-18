@@ -371,8 +371,8 @@
   .demo.plain .demo-card { border-style: dashed; }
 
   /* ---------- From pocket to PC (scroll story) ---------- */
-  .flow { position: relative; height: 340vh; padding: 0; }
-  .flow-sticky { position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden; }
+  .flow { position: relative; padding: 0; }
+  .flow-sticky { position: relative; height: clamp(640px, 100vh, 900px); overflow: hidden; }
   .flow-sticky > .wrap { height: 100%; display: flex; flex-direction: column; padding-top: 96px; padding-bottom: 28px; }
   .flow-head h2 { margin: 0; }
   .flow-head .lead { margin-top: 12px; }
@@ -451,12 +451,7 @@
   .sound-btn[aria-pressed="true"] { color: #fff; border-color: rgba(196, 181, 253, .6); background: rgba(124, 92, 246, .3); }
   .sound-btn[aria-pressed="true"] .w { opacity: 1; }
   .sound-btn[aria-pressed="true"] .x { opacity: 0; }
-  .scroll-hint { font-size: 13px; color: var(--faint); display: inline-flex; align-items: center; gap: 6px; transition: opacity .4s; }
-  .scroll-hint i { display: inline-block; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); animation: nudge 1.4s ease-in-out infinite; }
-  @keyframes nudge { 50% { translate: 0 4px; } }
-  .flow-foot { position: relative; }
-  .scroll-hint { position: absolute; left: 50%; bottom: -24px; translate: -50% 0; white-space: nowrap; }
-  .flow.done .scroll-hint { opacity: 0; }
+
 
   /* ---------- Steps ---------- */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 58px; counter-reset: s; }
@@ -626,10 +621,7 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .reveal, .toast, .window { opacity: 1; transform: none; }
     .lockbox .shackle { transform: none; }
-    .flow { height: auto; }
-    .flow-sticky { position: relative; height: auto; min-height: 0; }
-    .flow-sticky > .wrap { height: auto; }
-    .flow-stage { min-height: 520px; }
+
   }
 </style>
 </head>
@@ -704,7 +696,7 @@
     </div>
   </section>
 
-  <!-- From pocket to PC: notifications fly from the phone to the PC as you scroll -->
+  <!-- From pocket to PC: notifications fly from the phone to the PC, on a loop while the section is in view -->
   <section class="flow" id="flow">
     <div class="flow-sticky" id="flowSticky">
       <svg class="flow-arc" id="flowArc" aria-hidden="true">
@@ -734,7 +726,6 @@
             <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg>
             <span data-i18n="flowSound">Play the sounds</span>
           </button>
-          <span class="scroll-hint"><i></i><span data-i18n="flowHint">Keep scrolling</span></span>
         </div>
       </div>
       <div class="fly" data-snd="snap" style="--c:#eab308"><span class="av" style="background:#eab308">S</span><span><b>Snapchat</b><small data-i18n="toast1">Emma sent you a Snap</small></span><span class="chip"><span class="bars"><i></i><i></i><i></i><i></i></span>Pop</span></div>
@@ -921,7 +912,7 @@
     abNoteOn: "Hver app har sin egen lyd. Du vet hvem det er.", abNoteOff: "Alle apper lager samme lyd. Var det Snapchat eller sjefen?",
     playDefault: "Spill «Windows-standard»", callDefault: "Spill standard ringetone",
     flowTitle: "Fra lomma til PC-en", flowLead: "Telefonkobling sender varslene fra telefonen til Windows. Chimely gir hvert av dem sin egen lyd.",
-    flowDate: "Fredag 18. desember", flowSound: "Spill lydene", flowHint: "Fortsett å scrolle",
+    flowDate: "Fredag 18. desember", flowSound: "Spill lydene",
     howTitle: "Klart på et minutt", howLead: "Ingen kompliserte innstillinger. Velg appen, velg lyden, og fortsett dagen.",
     s1t: "Velg en app", s1p: "Hvilken som helst Windows-app\u00a0– eller hvilken som helst app på telefonen som vises via Telefonkobling.",
     s2t: "Velg en lyd", s2p: "Velg en .wav- eller .mp3-fil og still inn volumet. Chimely slår av Windows-lyden for den appen, så du bare hører din.",
@@ -1152,7 +1143,7 @@
     ringBell(); ringTimer = setInterval(ringBell, 2200);
   });
 
-  // ---------- From pocket to PC: scroll-driven flight ----------
+  // ---------- From pocket to PC: plays by itself while in view, like the hero ----------
   (() => {
     const flow = document.getElementById("flow"), sticky = document.getElementById("flowSticky");
     const phone = document.getElementById("phone"), pslot = document.getElementById("pslot");
@@ -1196,10 +1187,8 @@
     }
 
     let launched = flies.map(() => false);
+    let p = calm ? 1 : 0, fade = 1;
     function frame() {
-      const total = flow.offsetHeight - sticky.offsetHeight;
-      const p = calm ? 1 : clamp01(-flow.getBoundingClientRect().top / Math.max(1, total));
-      flow.classList.toggle("done", p > .08);
 
       const ps = rel(pslot), sc = rel(lscreen), tb = rel(taskbar);
       const sp = ps.w / W;
@@ -1223,7 +1212,7 @@
           y = (1 - t) ** 2 * start.y + 2 * (1 - t) * t * cy + t * t * end.y;
           s = lerp(sp, sl, t); o = 1; r = Math.sin(t * Math.PI) * -8;
         } else { x = end.x; y = end.y; s = sl; o = 1; }
-        fly.style.opacity = o;
+        fly.style.opacity = o * fade;
         fly.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
 
         const isLaunched = p >= f;
@@ -1242,12 +1231,27 @@
         }
       });
     }
-    let queued = false;
-    const request = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } };
-    addEventListener("scroll", request, { passive: true });
-    addEventListener("resize", request);
-    addEventListener("load", request);
-    request();
+    // One run: 7 s for all four to arrive, 3 s to enjoy, 0.6 s fade, then again.
+    const RUN = 7000, HOLD = 3000, FADE = 600;
+    let raf = 0, t0 = 0, visible = false;
+    function tick(now) {
+      if (!t0) t0 = now;
+      const e = now - t0;
+      p = clamp01(e / RUN);
+      fade = e < RUN + HOLD ? 1 : 1 - clamp01((e - RUN - HOLD) / FADE);
+      if (e >= RUN + HOLD + FADE) { t0 = now; p = 0; fade = 1; }
+      frame();
+      raf = visible ? requestAnimationFrame(tick) : 0;
+    }
+    if (calm) { addEventListener("load", frame); addEventListener("resize", frame); frame(); }
+    else {
+      new IntersectionObserver(es => es.forEach(en => {
+        visible = en.isIntersecting;
+        if (visible && !raf) { t0 = 0; p = 0; fade = 1; raf = requestAnimationFrame(tick); } // start from the top each visit
+      }), { threshold: 0.45 }).observe(sticky);
+      addEventListener("resize", frame);
+      frame();
+    }
   })();
 </script>
 </body>
